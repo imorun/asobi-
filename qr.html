@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>QRコードリーダー</title>
+
+<script src="https://unpkg.com/html5-qrcode"></script>
+
+<style>
+*{
+    box-sizing:border-box;
+}
+
+body{
+    margin:0;
+    padding:20px;
+    font-family:sans-serif;
+    background:#f5f5f5;
+    text-align:center;
+}
+
+h1{
+    margin-bottom:20px;
+}
+
+#reader{
+    max-width:500px;
+    margin:auto;
+    background:white;
+    padding:10px;
+    border-radius:10px;
+    box-shadow:0 2px 10px rgba(0,0,0,.1);
+}
+
+#result{
+    margin-top:20px;
+    padding:15px;
+    background:white;
+    border-radius:10px;
+    max-width:700px;
+    margin-left:auto;
+    margin-right:auto;
+    word-break:break-all;
+}
+
+.loading{
+    color:#666;
+}
+
+.redirect{
+    color:green;
+    font-weight:bold;
+}
+</style>
+</head>
+<body>
+
+<h1>📷 QRコードリーダー</h1>
+
+<div id="reader"></div>
+
+<div id="result" class="loading">
+QRコードを読み取ってください
+</div>
+
+<script>
+const resultDiv = document.getElementById("result");
+
+function isValidUrl(text) {
+    try {
+        const url = new URL(text);
+        return url.protocol === "http:" || url.protocol === "https:";
+    } catch {
+        return false;
+    }
+}
+
+function onScanSuccess(decodedText) {
+
+    resultDiv.textContent = "読み取り結果: " + decodedText;
+
+    if (isValidUrl(decodedText)) {
+
+        resultDiv.className = "redirect";
+        resultDiv.textContent =
+            "URLを検出しました。移動しています...";
+
+        scanner.clear();
+
+        setTimeout(() => {
+            window.location.href = decodedText;
+        }, 500);
+    }
+}
+
+function onScanFailure(error) {
+    // 無視
+}
+
+const scanner = new Html5QrcodeScanner(
+    "reader",
+    {
+        fps: 10,
+        qrbox: {
+            width: 250,
+            height: 250
+        },
+        rememberLastUsedCamera: true
+    },
+    false
+);
+
+scanner.render(
+    onScanSuccess,
+    onScanFailure
+);
+</script>
+
+</body>
+</html>
