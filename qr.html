@@ -3,118 +3,89 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>QRコードリーダー</title>
+<title>QR Reader</title>
 
-<script src="https://unpkg.com/html5-qrcode"></script>
+<script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
 
 <style>
-*{
-    box-sizing:border-box;
-}
-
 body{
-    margin:0;
-    padding:20px;
     font-family:sans-serif;
-    background:#f5f5f5;
     text-align:center;
 }
 
-h1{
-    margin-bottom:20px;
+video{
+    width:100%;
+    max-width:500px;
 }
 
-#reader{
-    max-width:500px;
-    margin:auto;
-    background:white;
-    padding:10px;
-    border-radius:10px;
-    box-shadow:0 2px 10px rgba(0,0,0,.1);
+canvas{
+    display:none;
 }
 
 #result{
     margin-top:20px;
-    padding:15px;
-    background:white;
-    border-radius:10px;
-    max-width:700px;
-    margin-left:auto;
-    margin-right:auto;
-    word-break:break-all;
-}
-
-.loading{
-    color:#666;
-}
-
-.redirect{
-    color:green;
-    font-weight:bold;
+    font-size:18px;
 }
 </style>
 </head>
 <body>
 
-<h1>📷 QRコードリーダー</h1>
+<h1>QRコードリーダー</h1>
 
-<div id="reader"></div>
+<video id="video" autoplay playsinline></video>
+<canvas id="canvas"></canvas>
 
-<div id="result" class="loading">
-QRコードを読み取ってください
-</div>
+<div id="result">QRコードをカメラに映してください</div>
 
 <script>
-const resultDiv = document.getElementById("result");
+const video = document.getElementById("video");
+const canvas = document.getElementById("canvas");
+const ctx = canvas.getContext("2d");
+const result = document.getElementById("result");
 
-function isValidUrl(text) {
-    try {
-        const url = new URL(text);
-        return url.protocol === "http:" || url.protocol === "https:";
-    } catch {
-        return false;
+navigator.mediaDevices.getUserMedia({
+    video: {
+        facingMode: "environment"
     }
-}
+}).then(stream => {
+    video.srcObject = stream;
+    requestAnimationFrame(scan);
+});
 
-function onScanSuccess(decodedText) {
+function scan() {
+    if (video.readyState === video.HAVE_ENOUGH_DATA) {
 
-    resultDiv.textContent = "読み取り結果: " + decodedText;
+        canvas.width = video.videoWidth;
+        canvas.height = video.videoHeight;
 
-    if (isValidUrl(decodedText)) {
+        ctx.drawImage(video, 0, 0);
 
-        resultDiv.className = "redirect";
-        resultDiv.textContent =
-            "URLを検出しました。移動しています...";
+        const imageData = ctx.getImageData(
+            0,
+            0,
+            canvas.width,
+            canvas.height
+        );
 
-        scanner.clear();
+        const code = jsQR(
+            imageData.data,
+            imageData.width,
+            imageData.height
+        );
 
-        setTimeout(() => {
-            window.location.href = decodedText;
-        }, 500);
+        if (code) {
+
+            result.textContent = code.data;
+
+            if (/^https?:\/\//i.test(code.data)) {
+                location.href = code.data;
+                return;
+            }
+        }
     }
+
+    requestAnimationFrame(scan);
 }
-
-function onScanFailure(error) {
-    // 無視
-}
-
-const scanner = new Html5QrcodeScanner(
-    "reader",
-    {
-        fps: 10,
-        qrbox: {
-            width: 250,
-            height: 250
-        },
-        rememberLastUsedCamera: true
-    },
-    false
-);
-
-scanner.render(
-    onScanSuccess,
-    onScanFailure
-);
 </script>
 
 </body>
