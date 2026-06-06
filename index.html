@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>数式メーカー</title>
+    <link rel="stylesheet" href="style.css" />
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2"></script>
+    <script src="https://cdn.jsdelivr.net/npm/jquery"></script>
+    <script src="https://cdn.jsdelivr.net/gh/CodeSeven/toastr@master/build/toastr.min.js"></script>
+    <link href="https://cdn.jsdelivr.net/gh/CodeSeven/toastr@master/build/toastr.min.css" rel="stylesheet" />
+  </head>
+  <body>
+    <main class="card">
+      <h1>数式メーカー</h1>
+      <p class="lead">数字を入れると、複雑な数式を自動で作って計算します。</p>
+
+      <label for="inputValue">数字を入力</label>
+      <input id="inputValue" type="text" inputmode="numeric" placeholder="例: 3" />
+
+      <div class="number-panel">
+        <label for="numberListInput">使う数字候補（カンマ区切り）</label>
+        <input id="numberListInput" type="text" placeholder="例: 1, 3, 5, 7" />
+        <div class="button-row small-gap">
+          <button id="randomNumberBtn" type="button" class="secondary-btn">数字をランダム生成</button>
+          <button id="applyNumberBtn" type="button">この数字を使う</button>
+        </div>
+      </div>
+
+      <details class="fold-card" open>
+        <summary>基本設定</summary>
+        <div class="controls-grid">
+          <label>
+            難易度
+            <select id="difficultySelect">
+              <option value="easy">簡単</option>
+              <option value="normal" selected>普通</option>
+              <option value="hard">難しい</option>
+            </select>
+          </label>
+
+          <label>
+            見た目
+            <select id="styleSelect">
+              <option value="classic" selected>クラシック</option>
+              <option value="glow">派手</option>
+            </select>
+          </label>
+        </div>
+      </details>
+
+      <details class="fold-card">
+        <summary>演算子と関数</summary>
+        <div class="controls-grid">
+          <label class="checkbox-wrap"><input type="checkbox" id="useAdd" checked /> +</label>
+          <label class="checkbox-wrap"><input type="checkbox" id="useSub" checked /> -</label>
+          <label class="checkbox-wrap"><input type="checkbox" id="useMul" checked /> *</label>
+          <label class="checkbox-wrap"><input type="checkbox" id="useDiv" checked /> /</label>
+          <label class="checkbox-wrap"><input type="checkbox" id="usePow" checked /> ^</label>
+        </div>
+
+        <div class="function-panel">
+          <h2>使う関数</h2>
+          <label class="checkbox-wrap master-func"><input type="checkbox" id="useFunctionsMaster" checked /> 関数全体を ON/OFF</label>
+          <div class="controls-grid function-grid">
+            <label class="checkbox-wrap"><input type="checkbox" id="useAbs" checked /> abs</label>
+            <label class="checkbox-wrap"><input type="checkbox" id="useSqrt" checked /> sqrt</label>
+            <label class="checkbox-wrap"><input type="checkbox" id="useMax" checked /> max</label>
+            <label class="checkbox-wrap"><input type="checkbox" id="useMin" checked /> min</label>
+            <label class="checkbox-wrap"><input type="checkbox" id="useRound" checked /> round</label>
+            <label class="checkbox-wrap"><input type="checkbox" id="useFloor" checked /> floor</label>
+            <label class="checkbox-wrap"><input type="checkbox" id="useLog" checked /> log</label>
+            <label class="checkbox-wrap"><input type="checkbox" id="useExp" checked /> exp</label>
+            <label class="checkbox-wrap"><input type="checkbox" id="useSin" checked /> sin</label>
+            <label class="checkbox-wrap"><input type="checkbox" id="useCos" checked /> cos</label>
+            <label class="checkbox-wrap"><input type="checkbox" id="useTan" checked /> tan</label>
+            <label class="checkbox-wrap"><input type="checkbox" id="useNPr" checked /> nPr</label>
+            <label class="checkbox-wrap"><input type="checkbox" id="useNCr" checked /> nCr</label>
+            <label class="checkbox-wrap"><input type="checkbox" id="useMean" checked /> mean</label>
+            <label class="checkbox-wrap"><input type="checkbox" id="useStdev" checked /> stdev</label>
+            <label class="checkbox-wrap"><input type="checkbox" id="useStdevp" checked /> stdevp</label>
+          </div>
+        </div>
+      </details>
+
+      <div class="button-row">
+        <button id="generateBtn" type="button">数式を作る</button>
+        <button id="regenerateBtn" type="button" class="secondary-btn">再生成</button>
+      </div>
+
+      <section class="result-box" aria-live="polite">
+        <h2>生成された数式</h2>
+        <p id="formulaText" class="formula-text">ここに式が表示されます</p>
+        <p id="resultText" class="result-text">結果: -</p>
+      </section>
+    </main>
+
+    <script src="script.js"></script>
+  </body>
+</html>
